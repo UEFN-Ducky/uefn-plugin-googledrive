@@ -301,7 +301,10 @@ def safe_extract_zip(
 
 def _prefs() -> dict[str, Any]:
     try:
-        from frontend.ui_web.plugin_host_api import prefs_plugin_get
+        try:
+            from backend.plugin_api import prefs_plugin_get
+        except ImportError:  # app older than backend.plugin_api
+            from frontend.ui_web.plugin_host_api import prefs_plugin_get
 
         prefs = prefs_plugin_get(PLUGIN_ID)
         return prefs if isinstance(prefs, dict) else {}
@@ -334,7 +337,10 @@ def _target_folder_id() -> str:
 
 
 def _staging_dir() -> Path:
-    from backend.skills.store import appdata_dir
+    try:
+        from backend.plugin_api import appdata_dir
+    except ImportError:  # app older than backend.plugin_api
+        from backend.skills.store import appdata_dir
 
     path = appdata_dir() / "downloads" / "googledrive"
     path.mkdir(parents=True, exist_ok=True)

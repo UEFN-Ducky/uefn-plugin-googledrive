@@ -61,7 +61,10 @@ from .drive import (  # noqa: F401 — re-exported for scripts/selfcheck.py
 
 def _tool_json(payload: dict[str, Any], pretty: bool = False) -> str:
     try:
-        from backend.util.json_util import tool_json
+        try:
+            from backend.plugin_api import tool_json
+        except ImportError:  # app older than backend.plugin_api
+            from backend.util.json_util import tool_json
 
         return tool_json(payload, pretty=pretty)
     except Exception:  # noqa: BLE001 — standalone / early-boot fallback
@@ -114,7 +117,10 @@ def allowed_models(api: Any) -> dict[str, Any]:
     try:
         if callable(fn):
             return {"ok": True, "models": [str(m) for m in fn(PLUGIN_ID) or []]}
-        from backend.uefn_plugins.model_gate import allowed_models as gate_models
+        try:
+            from backend.plugin_api import allowed_models as gate_models
+        except ImportError:  # app older than backend.plugin_api
+            from backend.uefn_plugins.model_gate import allowed_models as gate_models
     except ImportError:
         return {"ok": True, "models": [], "reason": "host has no model gate"}
     return {"ok": True, "models": [str(m) for m in gate_models(PLUGIN_ID) or []]}
@@ -130,7 +136,10 @@ def _in_app() -> bool:
     """The app window, not a tool server or an agent host: only it checks for new mail,
     so each message starts its workflows once."""
     try:
-        from backend.process_role import role
+        try:
+            from backend.plugin_api import role
+        except ImportError:  # app older than backend.plugin_api
+            from backend.process_role import role
     except ImportError:  # a core without process roles
         return os.environ.get("UEFN_DUCKY_MCP_BRIDGE") != "1"
     return role() == "app"

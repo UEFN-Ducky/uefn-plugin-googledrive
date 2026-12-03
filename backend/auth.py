@@ -155,15 +155,24 @@ def _get_secret(name: str) -> str:
     # Fresh, not this process's cached copy: the app and the MCP bridge are separate
     # processes, and a sign-in saved in one must show in the other (agents read via the bridge).
     try:
-        from backend.agent.secrets import get_key_fresh as get_key
+        try:
+            from backend.plugin_api import get_key_fresh as get_key
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent.secrets import get_key_fresh as get_key
     except ImportError:  # an older app without it
-        from backend.agent.secrets import get_key
+        try:
+            from backend.plugin_api import get_key
+        except ImportError:  # app older than backend.plugin_api
+            from backend.agent.secrets import get_key
 
     return (get_key(name) or "").strip()
 
 
 def _set_secret(name: str, value: str) -> None:
-    from backend.agent.secrets import set_key
+    try:
+        from backend.plugin_api import set_key
+    except ImportError:  # app older than backend.plugin_api
+        from backend.agent.secrets import set_key
 
     set_key(name, value)
 

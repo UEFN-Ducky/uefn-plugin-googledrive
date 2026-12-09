@@ -14,7 +14,7 @@ TOOLS = CONTRIB["agent.tools"]
 def test_identity_kept_for_existing_users():
     assert MANIFEST["id"] == "googledrive"
     assert MANIFEST["label"] == "Google Workspace"
-    assert MANIFEST["version"] == "1.1.6"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", MANIFEST["version"])  # any release; a bump must not break this
     assert MANIFEST["min_app_version"] == "1.2.357"
     assert MANIFEST["data_sharing"] is False
     assert MANIFEST["default_enabled"] is False

@@ -4,8 +4,9 @@ Gmail trash, label delete, draft delete, Drive trash and account remove all go t
 ``guarded_remove``:
 
   - Without ``confirmed=True`` it returns a preview ("would trash 14 messages: …") and
-    changes nothing. The agent shows those exact items to the user with ducky_ask_user
-    and calls again with ``confirmed=True`` only after they say yes.
+    changes nothing. For the tools in ``DUCKY_ASKS`` the agent then calls again with
+    ``confirmed=True`` and Ducky shows the user those exact items on its own card. For the
+    others the agent shows them with ducky_ask_user and calls again only after a yes.
   - At most ``MAX_ITEMS`` (50) items per confirmation; item 51 is refused outright.
   - Trash only. Nothing here ever deletes permanently (``PERMANENT_VERBS`` are refused).
   - A confirmed removal records a changeset whose inverse (untrash, recreate the label…)
@@ -40,6 +41,14 @@ PERMANENT_VERBS = frozenset({"delete", "delete forever", "permanent delete", "pu
 ASK_FIRST = (
     "Nothing changed. Show these exact items to the user with ducky_ask_user, then call "
     "again with confirmed=true only after they say yes."
+)
+# Ducky (from 1.2.556, this version's min_app_version) puts an Allow / Deny card with these
+# items in front of the user before an agent's confirmed call runs: asking in the chat too
+# would ask them twice.
+DUCKY_ASKS = frozenset({"gmail_trash", "gdrive_trash"})
+ASKED_BY_DUCKY = (
+    "Nothing changed. To go on, call again with confirmed=true: Ducky then shows the user these "
+    "exact items and runs it only after their yes. Don't ask them in the chat too."
 )
 NODE_NOT_ALLOWED = "This node may not trash anything: turn on 'Allow trash' in its settings."
 
@@ -205,7 +214,7 @@ def guarded_remove(
             "count": len(picked),
             "items": picked,
             "message": "would " + describe(verb, picked, noun),
-            "next": ASK_FIRST,
+            "next": ASKED_BY_DUCKY if command in DUCKY_ASKS else ASK_FIRST,
         }
     ids = [it["id"] for it in picked]
     result = apply(ids)

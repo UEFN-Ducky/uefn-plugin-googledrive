@@ -883,9 +883,9 @@ class GmailTools:
     def gmail_trash(self, ids: list[str], confirmed: bool = False, account: str = "") -> dict[str, Any]:
         """Move messages to Trash (Google keeps them 30 days). Never deletes permanently.
 
-        Without confirmed=true this only previews: show the person those exact messages
-        with ducky_ask_user, then call again with confirmed=true after they say yes. At most
-        50 per confirmation. Revert in the Changes tab takes them out of Trash.
+        Without confirmed=true this only previews. Then call again with confirmed=true: Ducky
+        shows the person those exact messages and asks for their yes, so don't ask them
+        yourself too. At most 50 per call. Revert in the Changes tab takes them out of Trash.
         """
         acct = self.write_account(account)
         c = self.client(acct)

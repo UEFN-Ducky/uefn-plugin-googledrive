@@ -42,8 +42,20 @@ def test_preview_without_confirm_changes_nothing():
     assert out["message"].startswith('would trash 14 messages: "Subject 1"')
     assert out["message"].endswith("… and 4 more")
     assert [it["id"] for it in out["items"]] == [f"m{i}" for i in range(1, 15)]
-    assert "ducky_ask_user" in out["next"]
     assert trashed == [] and api.records == []
+
+
+def test_the_agent_asks_only_where_ducky_does_not():
+    def preview(command: str) -> str:
+        return safety.guarded_remove(FakeApi(), command=command, kind="item", items=["a"], confirmed=False,
+                                     apply=lambda ids: None, inverse=None)["next"]
+
+    # Ducky's own card shows these items: a question in the chat as well would ask twice.
+    for command in ("gmail_trash", "gdrive_trash"):
+        assert "ducky_ask_user" not in preview(command) and "confirmed=true" in preview(command)
+    # No card comes for these: the agent has to ask.
+    for command in ("gmail_label_delete", "google_disconnect", "anything_new"):
+        assert "ducky_ask_user" in preview(command), command
 
 
 def test_confirmed_trashes_and_records_untrash():

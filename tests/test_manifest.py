@@ -15,7 +15,8 @@ def test_identity_kept_for_existing_users():
     assert MANIFEST["id"] == "googledrive"
     assert MANIFEST["label"] == "Google Workspace"
     assert re.fullmatch(r"\d+\.\d+\.\d+", MANIFEST["version"])  # any release; a bump must not break this
-    assert MANIFEST["min_app_version"] == "1.2.357"
+    # The first app that asks before an agent sends, trashes or shares (safety.DUCKY_ASKS).
+    assert MANIFEST["min_app_version"] == "1.2.556"
     assert MANIFEST["data_sharing"] is False
     assert MANIFEST["default_enabled"] is False
     assert MANIFEST["backend"] == {"entry": "backend", "register": "register"}

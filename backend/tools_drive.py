@@ -466,9 +466,9 @@ class DriveTools:
     def gdrive_trash(self, files: Any, confirmed: bool = False, account: str = "") -> dict[str, Any]:
         """Move Drive files to the trash (Google keeps them 30 days). Needs Manage Drive.
 
-        Without confirmed=true this only previews ("would trash 3 files: …"); show those
-        exact files to the user with ducky_ask_user and call again with confirmed=true
-        after they say yes. At most 50 per call. Never deletes for good; Revert untrashes.
+        Without confirmed=true this only previews ("would trash 3 files: …"). Then call again
+        with confirmed=true: Ducky shows the user those exact files and asks for their yes,
+        so don't ask them yourself too. At most 50 per call. Never deletes for good; Revert untrashes.
         """
         ids = file_ids(files)
         if len(ids) > safety.MAX_ITEMS:
